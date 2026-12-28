@@ -75,3 +75,5 @@
   - Then 结果按站列出每一站的结论（通过/失败/未到达），并给出失败站点与失败原因。
 
 > 下游提示：本需求的验收标准围绕链路流程、产物与状态推进，无 BE 黑盒可测面（spec skipped: no black-box test surface），建议下一站进入功能设计。
+>
+> spec 跳过：无后端黑盒面——宿主为微信小程序工程，不具备 Python + pytest-bdd BDD 测试栈，且 AC-1..AC-7 均为链路流程/状态断言，无 HTTP 或文件系统可观察的黑盒入口；`scenario-specify` 站不产出 `.feature` 与步骤模块。
