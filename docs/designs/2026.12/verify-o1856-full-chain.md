@@ -94,12 +94,12 @@
 | `implement` | 通过 | `docs/designs/2026.12/verify-o1856-full-chain.md` §8 P0/P1 与 `tools/verify_chain.py`、`tools/test_verify_chain.py` 已入仓；commits `1f5c9ec`（原设计 P0）、`37afdb3`（原设计 P1 / 改进设计 P0）；`python3 -m unittest discover -s tools -v` 全绿；`python3 tools/verify_chain.py` 结构性检查 PASS；P2 回填随本链 review 站 direct_fix 提交 | AC-2, AC-3 |
 | `review` | 通过 | 复盘记录 `docs/designs/2026.12/verify-o1856-full-chain-review.md`；原设计已打 `Reviewed` 标记；Direct fix 桶 GAP-1..GAP-5 已落地（见复盘记录 §4）；commit SHA 由 land 步 / finalize 补 | AC-2, AC-3, AC-5 |
 | `refine` | 通过 | 条件站已触发（review 站择 refine 边）；`docs/designs/2026.12/verify-o1856-full-chain-refine.md`（commit `a10f3fc`）；改进设计 P0 已落地（commit `37afdb3`），P1 回填随本链 review 站 direct_fix 提交 | AC-5 |
-| `finalize` | 未到达 | 待链尾收尾后回填 | AC-6, AC-7 |
+| `finalize` | 通过 | 收尾报告（finalize 站 `doc_content`）；`docs/architecture/changelog.md` 追加收尾条目（无架构变化，`architecture.md` 宿主未提供）；scenario 无 O-NNN 追溯 ID，origins 池无条目标记；`python3 tools/verify_chain.py` 结构性检查 PASS；收尾产物随链尾 land-commit 入仓 | AC-6, AC-7 |
 
 ### 6.2 总体判定
 
-- 总体结论：未到达（链路进行中）。
-- 失败站点与原因：无（尚无失败）。
+- 总体结论：全链路走通（全部站点为 `通过` 或 `不适用`；`finalize` 站通过，收尾产物随链尾 land-commit 入仓后无未提交产物）。
+- 失败站点与原因：无。
 - 判定口径：全部站点为 `通过` 或 `不适用`，且 `finalize` 通过、无未提交产物，才判「全链路走通」；任一 `失败` 即判未通过并给出失败站点与原因；`未到达` 且链未结束视为进行中。
 
 ## 7. 测试设计
