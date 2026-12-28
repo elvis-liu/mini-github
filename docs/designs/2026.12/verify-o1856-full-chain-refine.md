@@ -3,6 +3,8 @@
 > 追溯链：对话原始需求「verify o1856 full chain」（无 O-NNN 追溯 ID） → scenario [`docs/scenarios/verify-o1856-full-chain.md`](../../scenarios/verify-o1856-full-chain.md) → design [`docs/designs/2026.12/verify-o1856-full-chain.md`](./verify-o1856-full-chain.md) → review（缺失：预期 `docs/designs/2026.12/verify-o1856-full-chain-review.md` 不存在，见 §1） → refine（本文档）。
 >
 > 本文档是 refinement design，只记录相对原设计的增量（承接的 gap、变更面、不变量、回归守卫与分阶段计划）；原设计仍是该需求的完整叙事，本文档不重述其概述、目标、非目标与完整设计正文。
+>
+> 状态：**P0 已落地（2026-12-28）；P1 待实施**
 
 ## 1. 追溯与输入认定
 
@@ -70,6 +72,8 @@
 - `unittest`，8 条用例（沿用原设计 §7.1 清单）：scenario 通过 / 缺段 / 缺 AC / 缺 GWT；design 通过 / 缺必备章节或无复选框；记录表通过 / 未知结论值或失败无原因。
 - 全部使用临时目录或内存字符串，不依赖网络、不写仓库、无慢用例。
 - 运行命令：`python3 -m unittest discover -s tools -v`。
+
+> **P0 实施注记**：`tools/verify_chain.py` 以纯函数暴露三组结构检查（`check_scenario` / `check_design` / `check_record`）与 `workspace_status`，测试全部用内存字符串构造夹具，不建临时目录也不依赖仓库真实 git 状态（§7.1 允许「临时目录或内存字符串」）；场景段按标题关键词匹配、AC 块按 `**AC-N` 标记切分，§6 记录表按表头含 `站点` / `结论` 列定位（不依赖固定行号），站点名归一化剥离反引号与括号后缀，`失败` 行以证据列非空且非占位符（`-`/`—`/`无`/`待填`/`待补充`）判为附有原因；工作区洁净度输出 `洁净` / `不洁净` / `未知（git 不可用）`，始终不参与退出码（R2）；`--repo-root` 默认取脚本所在仓库根（`Path(__file__).resolve().parent.parent`），相对 `--scenario` / `--design` 路径按该根解析。
 
 ## 5. 不变量与约束（delta）
 
@@ -140,12 +144,12 @@
 
 各阶段顺序落地，每个阶段一个独立提交/PR；复选框由 `/cortana-phase-implement` 扫描推进。阶段编号为本改进设计文档自有编号，括号内注明对应的原设计 phase。
 
-- [ ] **P0** (deps: 无；承接原设计 P1) — 新增只读核验脚本 `tools/verify_chain.py` 与单元测试 `tools/test_verify_chain.py`（§4.1/§4.2），覆盖原设计 §7.1 的 8 条用例；落地后同步把原设计 §8 P1 复选框翻为 `[x]` 并补完成日期（§8 决策点 2）。Validation: `python3 -m unittest discover -s tools -v` 全绿；`python3 tools/verify_chain.py` 输出逐站结论摘要（工作区洁净度单列报告）；原设计 P1 复选框为 `[x]`。
+- [x] **P0** ✅ (deps: 无；承接原设计 P1) — 新增只读核验脚本 `tools/verify_chain.py` 与单元测试 `tools/test_verify_chain.py`（§4.1/§4.2），覆盖原设计 §7.1 的 8 条用例；落地后同步把原设计 §8 P1 复选框翻为 `[x]` 并补完成日期（§8 决策点 2）。（**2026-12-28 完成**）Validation: `python3 -m unittest discover -s tools -v` 全绿；`python3 tools/verify_chain.py` 输出逐站结论摘要（工作区洁净度单列报告）；原设计 P1 复选框为 `[x]`。
   - Mandatory checklist:
     - [x] 解决 §8 决策点 1（缺失 review 记录时的 refine scope 认定）——已决策：Option A，以门禁失败证据为 gap 清单重规划原设计 P1/P2。
     - [x] 解决 §8 决策点 2（原设计复选框与记录回填落地方式）——已决策：Option A，在本文档各 phase 内同步更新原设计文档。
-    - [ ] 原设计 §7.1 的 8 条用例全部落地且通过。
-    - [ ] 落地后把原设计 `docs/designs/2026.12/verify-o1856-full-chain.md` §8 的 P1 复选框翻为 `[x]` 并补完成日期。
+    - [x] 原设计 §7.1 的 8 条用例全部落地且通过——`tools/test_verify_chain.py` 8 条用例全绿（2026-12-28）。
+    - [x] 落地后把原设计 `docs/designs/2026.12/verify-o1856-full-chain.md` §8 的 P1 复选框翻为 `[x]` 并补完成日期——已翻为 `[x]`，日期 2026-12-28。
 - [ ] **P1** (deps: P0；承接原设计 P2) — 按原设计 §6 维护规则回填 §6.1 `implement` 行结论与证据（含 P0 提交 SHA 与脚本输出），并把 `review / refine / finalize` 记录责任写入 §6 维护规则与 §11 Commitments；同时按原设计 §6 维护规则更新 `refine` 行记录；落地后同步把原设计 §8 P2 复选框翻为 `[x]` 并补完成日期。Validation: 原设计 §6.1 `implement` 行有 commit 证据且结论合法；`python3 tools/verify_chain.py` 结构性检查通过；后续站点记录责任有明确落点；原设计 P2 复选框为 `[x]`。
   - Mandatory checklist:
     - [ ] 落实 §8 决策点 2 的决策：本 phase 同步翻转原设计 P2 复选框并补完成日期。

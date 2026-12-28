@@ -139,9 +139,11 @@
   - Mandatory checklist:
     - [x] 解决 §9 决策点 1（记录载体：内嵌本文档 vs 独立文件）——已决策：内嵌本文档 §6。
     - [x] 解决 §9 决策点 4（AC-1 来源追溯认定：接受无 O-NNN ID vs 补齐 origins）——已决策：接受无 O-NNN ID 并记录原因。
-- [ ] **P1** (deps: P0) — 新增只读核验脚本 `tools/verify_chain.py` 与单元测试 `tools/test_verify_chain.py`：校验 scenario/design 结构、§6 记录完整性与工作区洁净，输出逐站结论摘要（AC-2、AC-7）。Validation: `python3 -m unittest discover -s tools -v` 全绿；对当前仓库运行脚本输出逐站结论。
+- [x] **P1** ✅ (deps: P0) — 新增只读核验脚本 `tools/verify_chain.py` 与单元测试 `tools/test_verify_chain.py`：校验 scenario/design 结构、§6 记录完整性与工作区洁净，输出逐站结论摘要（AC-2、AC-7）。（**2026-12-28 完成**）Validation: `python3 -m unittest discover -s tools -v` 全绿；对当前仓库运行脚本输出逐站结论。
   - Mandatory checklist:
     - [x] 解决 §9 决策点 2（是否引入只读脚本 vs 纯手工清单）——已决策：引入只读核验脚本 + unittest。
+
+> **P1 实施注记**：本 phase 由改进设计 [`verify-o1856-full-chain-refine.md`](./verify-o1856-full-chain-refine.md) §9 P0 承接落地（2026-12-28）。脚本检查以纯函数暴露（`check_scenario` / `check_design` / `check_record` + `workspace_status`），测试用内存字符串夹具而不是临时目录；工作区洁净度作为摘要独立行输出（`洁净` / `不洁净` / `未知`），不参与退出码（改进设计 R2）；§6 记录表按表头含 `站点` / `结论` 列定位，`失败` 行以证据列非空且非占位符判为附有原因。
 - [ ] **P2** (deps: P1) — 按 §6 维护规则回填 `implement` 行结论与证据，并把 `review / refine / finalize` 的记录责任写入维护规则与 §11 Commitments（由对应站点入仓时追加，`finalize` 汇总）。Validation: `implement` 行有 commit 证据；脚本校验通过；后续站点记录责任有明确落点。
   - Mandatory checklist:
     - [x] 解决 §9 决策点 3（AC-5 退回重试取证：刻意触发一次退回 vs 未触发时记 `未到达`）——已决策：在 review 站刻意触发一次退回。
