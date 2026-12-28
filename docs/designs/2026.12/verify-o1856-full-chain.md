@@ -1,5 +1,7 @@
 # verify o1856 full chain — 功能设计
 
+> **Reviewed**: 2026-12-28 — see [verify-o1856-full-chain-review.md](verify-o1856-full-chain-review.md) (design + implementation review pass; do not re-review).
+
 > 追溯链：对话原始需求「verify o1856 full chain」（无 O-NNN 追溯 ID） → scenario [`docs/scenarios/verify-o1856-full-chain.md`](../../scenarios/verify-o1856-full-chain.md) → 本文档。
 >
 > 本设计只做一件事：把 O-1856 的端到端全链路验证**怎么做、怎么取证、怎么判读**写清楚，并给出可在本链内落地的分阶段实施计划。它不产生产品功能变更。
@@ -89,9 +91,9 @@
 | `analyze` | 通过 | `docs/scenarios/verify-o1856-full-chain.md`；commits `d28c811`、`4d1c308`；六段结构与 AC-1..AC-7 GWT 齐备；来源为对话原始需求（无 O-NNN ID） | AC-1, AC-2 |
 | `specify` | 不适用 | scenario 末尾「spec 跳过」说明；commit `4d1c308` | AC-2 |
 | `design` | 通过 | 本文档 `docs/designs/2026.12/verify-o1856-full-chain.md`；commit `55c60be`；含测试设计、分阶段实施计划（复选框）、待审核决策点三章；引用 scenario 相对路径；AC-1..AC-7 可见；横切约束已给出结论 | AC-2 |
-| `implement` | 未到达 | 待 P0–P2 落地后按维护规则回填 | AC-2, AC-3 |
-| `review` | 未到达 | 待 review 站入仓后回填 | AC-2, AC-3, AC-5 |
-| `refine` | 未到达 | 条件站，待 review 择边后判定 | AC-5 |
+| `implement` | 通过 | `docs/designs/2026.12/verify-o1856-full-chain.md` §8 P0/P1 与 `tools/verify_chain.py`、`tools/test_verify_chain.py` 已入仓；commits `1f5c9ec`（原设计 P0）、`37afdb3`（原设计 P1 / 改进设计 P0）；`python3 -m unittest discover -s tools -v` 全绿；`python3 tools/verify_chain.py` 结构性检查 PASS；P2 回填随本链 review 站 direct_fix 提交 | AC-2, AC-3 |
+| `review` | 通过 | 复盘记录 `docs/designs/2026.12/verify-o1856-full-chain-review.md`；原设计已打 `Reviewed` 标记；Direct fix 桶 GAP-1..GAP-5 已落地（见复盘记录 §4）；commit SHA 由 land 步 / finalize 补 | AC-2, AC-3, AC-5 |
+| `refine` | 通过 | 条件站已触发（review 站择 refine 边）；`docs/designs/2026.12/verify-o1856-full-chain-refine.md`（commit `a10f3fc`）；改进设计 P0 已落地（commit `37afdb3`），P1 回填随本链 review 站 direct_fix 提交 | AC-5 |
 | `finalize` | 未到达 | 待链尾收尾后回填 | AC-6, AC-7 |
 
 ### 6.2 总体判定
@@ -123,13 +125,13 @@
 
 每条标注验证方式（`script` / `agent` / `manual`）与所需能力（`stub` / `human`）：
 
-- [ ] AC-1 链路起点可建立 — 校验 scenario 六段结构、GWT、来源追溯 → `script`（`stub`，本地仓库）
-- [ ] AC-2 逐站产物可核验 — 逐站核对产物路径与结构，记录 commit SHA → `script` + `manual`（`stub`）
+- [x] AC-1 链路起点可建立 — 校验 scenario 六段结构、GWT、来源追溯 → `script`（`stub`，本地仓库）—— 2026-12-28 复核：`check_scenario`（六段 / AC-1..AC-7 GWT / §1「来源：」行）PASS。
+- [x] AC-2 逐站产物可核验 — 逐站核对产物路径与结构，记录 commit SHA → `script` + `manual`（`stub`）—— 2026-12-28 复核：`python3 tools/verify_chain.py` 结构性检查 PASS，已写入 commit SHA（`d28c811`、`4d1c308`、`55c60be`、`1f5c9ec`、`a10f3fc`、`37afdb3`）。
 - [ ] AC-3 评审通过后入仓并推进 — 核对平台评审接受记录与对应入仓 commit、下一站已物化 → `manual`（`human`，平台记录）
 - [ ] AC-4 上下游输入衔接成立 — 核对下一站任务描述携带上一站产物路径且未因缺上游中断 → `manual`（`human`，平台记录）
 - [ ] AC-5 退回与重试不引起断链 — 触发一次退回或失败重提，核对同一路径更新、再次评审、接受后推进 → `manual`（`human`，平台记录；取证方案见 §9 决策点 3）
 - [ ] AC-6 链路可正常收尾 — 核对链状态完成、`git status --porcelain` 为空、收尾报告已入仓 → `manual` + `script`（`human` + `stub`）
-- [ ] AC-7 验证结果可读可定位 — 核对 §6 记录表覆盖全站、结论合法、失败有原因 → `script` + `manual`（`stub`）
+- [x] AC-7 验证结果可读可定位 — 核对 §6 记录表覆盖全站、结论合法、失败有原因 → `script` + `manual`（`stub`）—— 2026-12-28 复核：`python3 tools/verify_chain.py` §6 记录表 PASS，`implement` / `refine` / `review` 行已回填。
 
 ## 8. 分阶段实施计划
 
@@ -144,9 +146,11 @@
     - [x] 解决 §9 决策点 2（是否引入只读脚本 vs 纯手工清单）——已决策：引入只读核验脚本 + unittest。
 
 > **P1 实施注记**：本 phase 由改进设计 [`verify-o1856-full-chain-refine.md`](./verify-o1856-full-chain-refine.md) §9 P0 承接落地（2026-12-28）。脚本检查以纯函数暴露（`check_scenario` / `check_design` / `check_record` + `workspace_status`），测试用内存字符串夹具而不是临时目录；工作区洁净度作为摘要独立行输出（`洁净` / `不洁净` / `未知`），不参与退出码（改进设计 R2）；§6 记录表按表头含 `站点` / `结论` 列定位，`失败` 行以证据列非空且非占位符判为附有原因。
-- [ ] **P2** (deps: P1) — 按 §6 维护规则回填 `implement` 行结论与证据，并把 `review / refine / finalize` 的记录责任写入维护规则与 §11 Commitments（由对应站点入仓时追加，`finalize` 汇总）。Validation: `implement` 行有 commit 证据；脚本校验通过；后续站点记录责任有明确落点。
+- [x] **P2** ✅ (deps: P1) — 按 §6 维护规则回填 `implement` 行结论与证据，并把 `review / refine / finalize` 的记录责任写入维护规则与 §11 Commitments（由对应站点入仓时追加，`finalize` 汇总）。（**2026-12-28 完成**）Validation: `implement` 行有 commit 证据；脚本校验通过；后续站点记录责任有明确落点。
   - Mandatory checklist:
     - [x] 解决 §9 决策点 3（AC-5 退回重试取证：刻意触发一次退回 vs 未触发时记 `未到达`）——已决策：在 review 站刻意触发一次退回。
+
+> **P2 实施注记**：本 phase 由 review 站 `direct_fix` 步承接落地（2026-12-28，复盘记录 GAP-1）：§6.1 `implement` / `review` / `refine` 行已按维护规则回填；`review / refine / finalize` 三站记录责任已在 §6 维护规则与 §11 Commitments 明确。本次为纯文档回填，未改动产品代码与宿主约定。
 
 ## 9. 待审核决策点
 

@@ -5,7 +5,10 @@ Pure local string checks — no network, no repo writes.
 Run: python3 -m unittest discover -s tools -v
 """
 
+import io
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 
 import verify_chain
 
@@ -105,6 +108,20 @@ class ScenarioChecks(unittest.TestCase):
         errors = verify_chain.check_scenario(text)
         self.assertTrue(any("AC-1" in e and "Then" in e for e in errors), errors)
 
+    def test_09_scenario_plain_ac_without_gwt_fails(self):
+        plain = "\n".join(
+            line
+            for line in make_scenario().splitlines()
+            if "Given" not in line and "When" not in line and "Then" not in line
+        ).replace("**", "")
+        errors = verify_chain.check_scenario(plain)
+        self.assertTrue(any("AC-1" in e and "Given/When/Then" in e for e in errors), errors)
+
+    def test_10_scenario_source_note_must_be_in_background(self):
+        text = make_scenario().replace("来源：对话原始需求", "需求来源不明")
+        errors = verify_chain.check_scenario(text)
+        self.assertTrue(any("来源" in e for e in errors), errors)
+
 
 class DesignChecks(unittest.TestCase):
     def test_05_design_complete_passes(self):
@@ -117,6 +134,15 @@ class DesignChecks(unittest.TestCase):
 
         no_checkbox = make_design().replace("- [ ] **P1**", "- P1").replace("- [x] **P0**", "- P0")
         errors = verify_chain.check_design(no_checkbox)
+        self.assertTrue(any("复选框" in e for e in errors), errors)
+
+    def test_11_design_checkbox_only_in_checklist_fails(self):
+        text = make_design().replace("- [ ] **P1**", "- P1").replace("- [x] **P0**", "- P0")
+        text = text.replace(
+            "## 9. 待审核决策点",
+            "  - Mandatory checklist:\n    - [ ] 待办\n\n## 9. 待审核决策点",
+        )
+        errors = verify_chain.check_design(text)
         self.assertTrue(any("复选框" in e for e in errors), errors)
 
 
@@ -132,6 +158,33 @@ class RecordChecks(unittest.TestCase):
         no_reason = make_record().replace("脚本验证失败：找不到 tools 目录", "—")
         errors = verify_chain.check_record(no_reason)
         self.assertTrue(any("implement" in e and "未写原因" in e for e in errors), errors)
+
+
+class VerifyMainChecks(unittest.TestCase):
+    @staticmethod
+    def _read_fixture(path):
+        value = str(path)
+        if "/scenarios/" in value:
+            return make_scenario()
+        if "/designs/" in value:
+            return make_design() + "\n" + make_record()
+        return None
+
+    def test_12_dirty_workspace_does_not_affect_exit_code(self):
+        buffer = io.StringIO()
+        with mock.patch.object(verify_chain, "_read", side_effect=self._read_fixture), \
+             mock.patch.object(verify_chain, "workspace_status", return_value="不洁净"), \
+             redirect_stdout(buffer):
+            exit_code = verify_chain.main(["--repo-root", "."])
+        self.assertEqual(exit_code, 0)
+        self.assertIn("工作区洁净度：不洁净", buffer.getvalue())
+
+    def test_13_missing_files_exit_nonzero(self):
+        with mock.patch.object(verify_chain, "_read", return_value=None), \
+             mock.patch.object(verify_chain, "workspace_status", return_value="未知（git 不可用）"), \
+             redirect_stdout(io.StringIO()):
+            exit_code = verify_chain.main(["--repo-root", "."])
+        self.assertEqual(exit_code, 1)
 
 
 if __name__ == "__main__":

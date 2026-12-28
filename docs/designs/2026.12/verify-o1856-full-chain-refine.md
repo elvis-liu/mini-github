@@ -4,7 +4,7 @@
 >
 > 本文档是 refinement design，只记录相对原设计的增量（承接的 gap、变更面、不变量、回归守卫与分阶段计划）；原设计仍是该需求的完整叙事，本文档不重述其概述、目标、非目标与完整设计正文。
 >
-> 状态：**P0 已落地（2026-12-28）；P1 待实施**
+> 状态：**P0、P1 已落地（2026-12-28）**
 
 ## 1. 追溯与输入认定
 
@@ -117,13 +117,13 @@
 
 每条标注验证方式（`script` / `agent` / `manual`）与所需能力（`stub` / `human`）；宿主未声明 live-acceptance 工作流，验收项由本地脚本与人工核对执行：
 
-- [ ] AC-1 链路起点可建立 — 校验 scenario 六段结构、GWT、来源追溯 → `script`（`stub`，P0）
-- [ ] AC-2 逐站产物可核验 — 逐站核对产物路径与结构，记录 commit SHA → `script` + `manual`（`stub`，P0/P1）
+- [x] AC-1 链路起点可建立 — 校验 scenario 六段结构、GWT、来源追溯 → `script`（`stub`，P0）—— 2026-12-28 复核：`check_scenario` PASS。
+- [x] AC-2 逐站产物可核验 — 逐站核对产物路径与结构，记录 commit SHA → `script` + `manual`（`stub`，P0/P1）—— 2026-12-28 复核：`python3 tools/verify_chain.py` 结构性检查 PASS，原设计 §6.1 已记录 commit SHA。
 - [ ] AC-3 评审通过后入仓并推进 — 核对平台评审接受记录与对应入仓 commit、下一站已物化 → `manual`（`human`，review 站）
 - [ ] AC-4 上下游输入衔接成立 — 核对下一站任务描述携带上一站产物路径且未因缺上游中断 → `manual`（`human`，下游站）
 - [ ] AC-5 退回与重试不引起断链 — 在 review 站按原设计 §9 决策点 3 触发一次退回并重试，核对同一路径更新、再次评审、接受后推进 → `manual`（`human`，review 站）
 - [ ] AC-6 链路可正常收尾 — 核对链状态完成、`git status --porcelain` 为空、收尾报告已入仓 → `manual` + `script`（`human` + `stub`，finalize 站）
-- [ ] AC-7 验证结果可读可定位 — 核对 §6 记录表覆盖全站、结论合法、失败有原因 → `script` + `manual`（`stub`，P0/P1）
+- [x] AC-7 验证结果可读可定位 — 核对 §6 记录表覆盖全站、结论合法、失败有原因 → `script` + `manual`（`stub`，P0/P1）—— 2026-12-28 复核：`python3 tools/verify_chain.py` §6 记录表 PASS。
 
 ## 8. 待审核决策点
 
@@ -150,12 +150,14 @@
     - [x] 解决 §8 决策点 2（原设计复选框与记录回填落地方式）——已决策：Option A，在本文档各 phase 内同步更新原设计文档。
     - [x] 原设计 §7.1 的 8 条用例全部落地且通过——`tools/test_verify_chain.py` 8 条用例全绿（2026-12-28）。
     - [x] 落地后把原设计 `docs/designs/2026.12/verify-o1856-full-chain.md` §8 的 P1 复选框翻为 `[x]` 并补完成日期——已翻为 `[x]`，日期 2026-12-28。
-- [ ] **P1** (deps: P0；承接原设计 P2) — 按原设计 §6 维护规则回填 §6.1 `implement` 行结论与证据（含 P0 提交 SHA 与脚本输出），并把 `review / refine / finalize` 记录责任写入 §6 维护规则与 §11 Commitments；同时按原设计 §6 维护规则更新 `refine` 行记录；落地后同步把原设计 §8 P2 复选框翻为 `[x]` 并补完成日期。Validation: 原设计 §6.1 `implement` 行有 commit 证据且结论合法；`python3 tools/verify_chain.py` 结构性检查通过；后续站点记录责任有明确落点；原设计 P2 复选框为 `[x]`。
+- [x] **P1** ✅ (deps: P0；承接原设计 P2) — 按原设计 §6 维护规则回填 §6.1 `implement` 行结论与证据（含 P0 提交 SHA 与脚本输出），并把 `review / refine / finalize` 记录责任写入 §6 维护规则与 §11 Commitments；同时按原设计 §6 维护规则更新 `refine` 行记录；落地后同步把原设计 §8 P2 复选框翻为 `[x]` 并补完成日期。（**2026-12-28 完成**）Validation: 原设计 §6.1 `implement` 行有 commit 证据且结论合法；`python3 tools/verify_chain.py` 结构性检查通过；后续站点记录责任有明确落点；原设计 P2 复选框为 `[x]`。
   - Mandatory checklist:
-    - [ ] 落实 §8 决策点 2 的决策：本 phase 同步翻转原设计 P2 复选框并补完成日期。
-    - [ ] 原设计 §6.1 `implement` 行已回填 commit SHA 与证据。
-    - [ ] 原设计 §6 维护规则 / §11 Commitments 已写明 `review / refine / finalize` 三站记录责任。
-    - [ ] 落地后核对原设计 §8 不再有未勾选 phase，为回到 review 站做准备。
+    - [x] 落实 §8 决策点 2 的决策：本 phase 同步翻转原设计 P2 复选框并补完成日期——原设计 P2 已翻为 `[x]`，日期 2026-12-28。
+    - [x] 原设计 §6.1 `implement` 行已回填 commit SHA 与证据——已回填 `1f5c9ec`、`37afdb3`、测试与脚本输出。
+    - [x] 原设计 §6 维护规则 / §11 Commitments 已写明 `review / refine / finalize` 三站记录责任——已确认写入（原设计 §6 与 §11 Commitments）。
+    - [x] 落地后核对原设计 §8 不再有未勾选 phase，为回到 review 站做准备——原设计 §8 P0/P1/P2 均为 `[x]`。
+
+> **P1 实施注记**：本 phase 由 review 站 `direct_fix` 步承接落地（2026-12-28，复盘记录 GAP-1），纯文档回填；同步回填原设计 §6.1 `implement` / `review` / `refine` 行并勾选两侧 §7.2 的可脚本验证项（AC-1/AC-2/AC-7）。
 
 ## 10. 非目标（重述）
 

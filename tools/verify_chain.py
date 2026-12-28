@@ -45,7 +45,8 @@ ALLOWED_CONCLUSIONS = {"通过", "失败", "未到达", "不适用"}
 PLACEHOLDER_REASONS = {"", "-", "—", "无", "待填", "待补充"}
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
-CHECKBOX_RE = re.compile(r"^\s*-\s*\[[ xX]\]")
+AC_ID_RE = re.compile(r"AC-(\d+)(?!\d)")
+PHASE_CHECKBOX_RE = re.compile(r"^\s*-\s*\[[ xX]\]\s*\*\*P\d+")
 
 
 def _headings(text: str) -> list[tuple[int, str]]:
@@ -93,33 +94,38 @@ def check_scenario(text: str) -> list[str]:
         if not any(section in title for title in headings):
             errors.append(f"scenario 缺少固定段：{section}")
 
-    if "来源" not in text:
-        errors.append("scenario 缺少来源追溯说明")
+    background = _section_body(text, "背景与动机") or []
+    if not any(re.search(r"来源[：:]", line) for line in background):
+        errors.append("scenario 缺少来源追溯说明（背景与动机段需有「来源：」行）")
 
-    ac_positions = [(m.group(1), m.start()) for m in re.finditer(r"AC-(\d+)", text)]
-    found_ids = {f"AC-{num}" for num, _ in ac_positions}
+    matches = list(AC_ID_RE.finditer(text))
+    found_ids = {f"AC-{m.group(1)}" for m in matches}
     for ac_id in REQUIRED_AC_IDS:
         if ac_id not in found_ids:
             errors.append(f"scenario 缺少验收标准：{ac_id}")
 
-    # Validate Given/When/Then inside each "AC-N ..." block. Blocks start at a
-    # "*AC-N" marker (the bold label) and end at the next AC marker or next
-    # markdown heading.
-    block_re = re.compile(r"\*\*AC-(\d+)")
-    markers = list(block_re.finditer(text))
-    for i, marker in enumerate(markers):
-        ac_id = f"AC-{marker.group(1)}"
-        if ac_id not in REQUIRED_AC_IDS:
-            continue
-        end = markers[i + 1].start() if i + 1 < len(markers) else len(text)
-        # Stop at the next top-level heading if any.
-        heading_match = re.search(r"\n#{2,6}\s", text[marker.end():end])
-        if heading_match:
-            end = marker.end() + heading_match.start()
-        block = text[marker.start():end]
-        missing = [kw for kw in ("Given", "When", "Then") if kw not in block]
-        if missing:
-            errors.append(f"{ac_id} 缺少 Given/When/Then：缺 {'/'.join(missing)}")
+    # Validate Given/When/Then inside every block that starts with a required
+    # "AC-N" marker (bold or plain); a block ends at the next AC marker or the
+    # next markdown heading.
+    for ac_id in REQUIRED_AC_IDS:
+        blocks = []
+        for i, match in enumerate(matches):
+            if f"AC-{match.group(1)}" != ac_id:
+                continue
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+            heading_match = re.search(r"\n#{2,6}\s", text[match.end():end])
+            if heading_match:
+                end = match.end() + heading_match.start()
+            blocks.append(text[match.start():end])
+        if not blocks:
+            continue  # missing AC id already reported above
+        missing_options = [
+            [kw for kw in ("Given", "When", "Then") if kw not in block]
+            for block in blocks
+        ]
+        best_missing = min(missing_options, key=len)
+        if best_missing:
+            errors.append(f"{ac_id} 缺少 Given/When/Then：缺 {'/'.join(best_missing)}")
 
     return errors
 
@@ -134,8 +140,8 @@ def check_design(text: str) -> list[str]:
             errors.append(f"design 缺少必备章节：{section}")
 
     phase_body = _section_body(text, "分阶段")
-    if phase_body is not None and not any(CHECKBOX_RE.match(line) for line in phase_body):
-        errors.append("design 分阶段实施计划缺少复选框（- [ ] / - [x]）")
+    if phase_body is not None and not any(PHASE_CHECKBOX_RE.match(line) for line in phase_body):
+        errors.append("design 分阶段实施计划缺少 phase 复选框（- [ ] **Pn** / - [x] **Pn**）")
 
     if not re.search(r"scenarios/verify-o1856-full-chain\.md", text):
         errors.append("design 缺少对 scenario 相对路径的引用")
