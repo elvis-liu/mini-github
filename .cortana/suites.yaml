@@ -1,0 +1,23 @@
+# .cortana/suites.yaml — installed-suite registry (install fingerprint).
+# Written once at the end of a successful install; v1 is one suite per
+# host (install-spec §9 / D10).
+suites:
+- name: cortana-devsuite
+  suite_version: 0.4.0
+  installed_at: '2026-12-28'
+  face:
+  - origins
+  - docs
+  - chains
+  - workflows
+  - skills
+  decisions:
+  - question: install mode
+    choice: adoption
+    date: '2026-12-28'
+  - question: install faces
+    choice: chains,workflows,skills
+    date: '2026-12-28'
+  - question: assess-fit verdict
+    choice: fit
+    date: '2026-12-28'
